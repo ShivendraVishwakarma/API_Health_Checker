@@ -126,3 +126,22 @@ The backend does not currently define start, development, or test scripts in its
 ## Current scope
 
 Account registration, login, and the protected user dashboard flow are implemented. The API monitoring dashboard is a UI preview only: it does not yet check endpoints, save monitored APIs, or display live monitoring results.
+
+## Planned development roadmap
+
+The following features are planned for future development. They are not implemented yet unless noted otherwise.
+
+1. **Real API monitoring:** Let signed-in users add an API by name, URL, and check interval. Check each endpoint and record its status, response time, and check time.
+2. **Persistent monitoring data:** Store monitored APIs and check results in MongoDB. Scope every API and result to its owner, and replace the dashboard's sample values with live data.
+3. **Dashboard history and controls:** Show current status, recent failures, uptime over a selected period, and response-time history. Support editing, pausing, and deleting monitored APIs, with clear loading, empty, and error states.
+4. **Failure and recovery alerts:** Use Nodemailer to notify API owners when an endpoint goes down or recovers. Avoid repeated alerts during one ongoing outage and allow users to choose notifications.
+5. **Reliability and security:** Validate API URLs and check intervals, protect every monitoring route with JWT authentication and owner checks, limit request rates and sizes, keep secrets in environment variables, and add useful logging.
+6. **Testing and deployment:** Add checks for registration, login, access control, monitoring, and alerts. Deploy the frontend, backend, and database with production configuration, then verify the full user flow.
+
+### Suggested implementation order
+
+First milestone: **add an API, check it on a schedule, save the result, and show its real status**. Then add uptime calculations and historical graphs, followed by failure and recovery alerts. Automatic monitoring every minute is a planned interval; scheduling should be designed so checks do not pile up as usage grows.
+
+### Current authentication status
+
+JWT login and protection for the existing dashboard endpoint are implemented. JWT protection and ownership checks must also cover all future API-management and monitoring endpoints. Token expiry and safer token storage should be reviewed before production deployment.
