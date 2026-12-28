@@ -1,0 +1,94 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  color: #172033;
+  background: #f3f6fa;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --color-ink: #172033;
+  --color-muted: #68758a;
+  --color-primary: #111b2e;
+  --color-accent: #12a594;
+  --color-accent-hover: #0e8d7e;
+  --color-border: #e1e7ef;
+  --color-surface: #ffffff;
+  --color-surface-raised: #fbfcfe;
+  --color-background: #f3f6fa;
+  --color-auth-background: #111b2e;
+  --color-form-label: #344156;
+  --color-placeholder: #9aa5b5;
+  --color-success: #18845b;
+  --color-danger: #c84545;
+  --color-table-heading: #f8fafc;
+  --color-table-border: #edf1f5;
+  --color-table-text: #526076;
+  --color-table-muted: #8490a1;
+  --color-highlight-bg: #e8f7f5;
+  --color-highlight-border: #ccece7;
+  --color-highlight-text: #286d65;
+  --color-status-up-dot: #2da875;
+  --color-status-down-dot: #d65a5a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #e5edf8;
+  --color-muted: #9aa9bd;
+  --color-primary: #f3f7fc;
+  --color-accent: #20bca9;
+  --color-accent-hover: #45d0be;
+  --color-border: #2a3a50;
+  --color-surface: #172438;
+  --color-surface-raised: #101c2d;
+  --color-background: #0c1523;
+  --color-auth-background: #080f1b;
+  --color-form-label: #d7e1ef;
+  --color-placeholder: #8292a8;
+  --color-success: #55d39a;
+  --color-danger: #ff8585;
+  --color-table-heading: #1b2b40;
+  --color-table-border: #29394e;
+  --color-table-text: #bdc9d9;
+  --color-table-muted: #8e9db2;
+  --color-highlight-bg: #173c3d;
+  --color-highlight-border: #286563;
+  --color-highlight-text: #a4e8dd;
+  --color-status-up-dot: #55d39a;
+  --color-status-down-dot: #ff8585;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-ink);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}

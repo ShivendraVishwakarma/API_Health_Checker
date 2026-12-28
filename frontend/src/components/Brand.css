@@ -1,0 +1,117 @@
+.brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-primary);
+}
+
+.brand-symbol {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 14px;
+    background: linear-gradient(140deg, #18b9a5, #168b9a);
+    box-shadow: 0 7px 18px rgba(18, 165, 148, 0.26);
+    color: #ffffff;
+}
+
+.brand-symbol svg {
+    width: 30px;
+    height: 30px;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.brand-name {
+    color: var(--color-primary);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.55px;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.brand-name-highlight {
+    color: var(--color-accent-hover);
+}
+
+.brand-tagline {
+    color: var(--color-muted);
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: 1.05px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.brand-lockup--auth {
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 29px;
+}
+
+.brand-lockup--auth .brand-symbol {
+    width: 49px;
+    height: 49px;
+    border-radius: 15px;
+}
+
+.brand-lockup--auth .brand-name {
+    font-size: 18px;
+}
+
+.brand-lockup--dashboard {
+    gap: 10px;
+}
+
+.brand-lockup--dashboard .brand-symbol {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+}
+
+.brand-lockup--dashboard .brand-symbol svg {
+    width: 26px;
+    height: 26px;
+}
+
+.brand-lockup--dashboard .brand-name {
+    font-size: 15px;
+}
+
+.brand-lockup--dashboard .brand-tagline {
+    font-size: 7px;
+    letter-spacing: 0.9px;
+}
+
+@media (max-width: 480px) {
+    .brand-lockup--auth {
+        gap: 10px;
+    }
+
+    .brand-lockup--auth .brand-name {
+        font-size: 16px;
+    }
+
+    .brand-lockup--dashboard {
+        gap: 7px;
+    }
+
+    .brand-lockup--dashboard .brand-name {
+        font-size: 12px;
+        letter-spacing: -0.35px;
+    }
+
+    .brand-lockup--dashboard .brand-tagline {
+        font-size: 6px;
+        letter-spacing: 0.6px;
+    }
+}
