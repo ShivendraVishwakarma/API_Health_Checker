@@ -3,6 +3,7 @@ import { useState } from "react";
 import Brand from "../components/Brand";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
+import { apiRequest } from "../lib/api";
 
 function Register({ onBackToLogin }) {
   const [name, setName] = useState("");
@@ -19,35 +20,18 @@ function Register({ onBackToLogin }) {
     }
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            password
-          })
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        alert(data.message || "Registration failed");
-        return;
-      }
+      await apiRequest("/api/auth/register", {
+        method: "POST",
+        body: { name, email, password },
+        authenticated: false
+      });
 
       alert("Registration successful! Please login.");
 
       onBackToLogin();
 
     } catch (error) {
-      console.error("Registration error:", error);
-      alert("Unable to connect to the server.");
+      alert(error.message || "Unable to connect to the server.");
     }
   };
 

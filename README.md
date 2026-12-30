@@ -1,147 +1,140 @@
 # API_Health_Checker
 
-A web application with a React frontend and an Express/MongoDB backend. Users can create an account, sign in, and open a protected dashboard. The dashboard currently displays sample API health data; automatic or continuous API monitoring is not implemented yet.
+API_Health_Checker is a web app for monitoring public HTTP and HTTPS endpoints. Users can register, sign in, add endpoints, view check history, and receive email alerts for confirmed outages and recoveries.
 
-## What the project does
+## Features
 
-- Registers users and stores their accounts in MongoDB.
-- Hashes passwords before saving them.
-- Authenticates users and issues a JSON Web Token (JWT).
-- Protects the dashboard API with JWT verification.
-- Sends registration emails through Gmail using Nodemailer, when email credentials are configured.
-- Shows a dashboard preview with example API status information.
+- React 19 frontend served and built with Vite.
+- Express 5 backend running on Node.js.
+- MongoDB and Mongoose store users, monitored endpoints, and check results.
+- Passwords are hashed with bcrypt. Login issues a one-hour JWT used to protect dashboard and monitoring routes.
+- Users can add, edit, pause, resume, and delete up to 50 monitored endpoints each.
+- Check intervals are one minute by default, with five-minute, fifteen-minute, and hourly options.
+- New endpoints are checked immediately. Active endpoints are checked again on their selected schedule.
+- HTTP and HTTPS requests have a ten-second timeout. Local and private network addresses are blocked to reduce server-side request forgery risk.
+- Two consecutive failures trigger an outage email when alerts are enabled. A recovery email is sent when a later check succeeds.
+- Check history is kept for up to 30 days. The dashboard can compare all monitored APIs or show one API as a line, bar, or area graph. It also shows check-based uptime and current status.
 
-## How it works
+## Current limitations
 
-1. The React app sends registration or login requests to the Express API.
-2. The API validates the input and uses Mongoose to read or save user records in MongoDB.
-3. During registration, the backend hashes the password and attempts to send welcome and administrator emails.
-4. On successful login, the backend returns a JWT. The frontend keeps the token in browser `sessionStorage`.
-5. When the dashboard loads, the frontend sends the token to the protected endpoint. The backend verifies it and returns the user's profile.
-6. Logging out clears the session data in the browser.
-
-The dashboard's API totals, statuses, and response times are currently static example data, not results from real API checks.
-
-## Project structure
-
-```text
-API_Health_Checker/
-├── backend/
-│   ├── config/       # MongoDB connection and email setup
-│   ├── middleware/   # JWT authentication middleware
-│   ├── models/       # Mongoose schemas
-│   ├── routes/       # Authentication endpoints
-│   └── server.js     # Express app and server startup
-└── frontend/
-    └── src/
-        ├── components/
-        └── pages/    # Registration and dashboard screens
-```
+- The scheduler runs inside the backend process. Run one backend instance so checks are not duplicated. A multi-instance production setup needs a dedicated worker or shared job lock.
+- Gmail credentials are needed for registration and monitoring emails. The rest of the app can run without email configured, but email delivery will fail.
+- JWTs are currently stored in browser `sessionStorage`. Review safer token handling before a public production launch.
+- Automated backend tests cover HTTP app behavior and URL safety. Live Atlas and Gmail integration tests still need configured services.
 
 ## Requirements
 
-- Node.js and npm
-- A MongoDB database, local or hosted (for example, MongoDB Atlas)
-- Gmail credentials if you want registration emails to be sent
+- Node.js 20.19 or newer and npm.
+- MongoDB 5 or newer, locally or in MongoDB Atlas.
+- Gmail account and App Password for email delivery.
 
-## Setup
+## Setup on Windows PowerShell
 
-### 1. Configure the backend
+Open two PowerShell windows in the project folder.
 
-Open a terminal in `backend` and install dependencies:
+### 1. Configure and start the backend
 
 ```powershell
 cd .\backend
-npm install
+npm.cmd install
+Copy-Item .env.example .env
 ```
 
-Create `backend/.env` with the following values:
+Edit `backend\.env` and set `MONGO_URI` to your MongoDB connection string. Set `JWT_SECRET` to a private random value with at least 32 characters. To create one locally, run:
 
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/api_health_checker
-JWT_SECRET=replace_with_a_long_random_secret
-EMAIL_USER=your_gmail_address
-EMAIL_PASS=your_gmail_app_password
-ADMIN_EMAIL=admin_email_for_registration_notifications
-NODE_ENV=development
-ENABLE_TEST_EMAIL=false
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Use your MongoDB connection string for `MONGO_URI`. For Gmail, use an app password where required. Email delivery depends on valid email configuration. Keep `.env` private and never commit real credentials.
+For email delivery, fill in `EMAIL_USER`, `EMAIL_PASS`, and `ADMIN_EMAIL`. `EMAIL_PASS` should be a Gmail App Password. Keep `.env` private and out of Git.
 
-### 2. Configure and run the frontend
+Start the backend from the `backend` folder:
 
-Open a second terminal in `frontend`:
+```powershell
+npm.cmd run dev
+```
+
+The backend listens on port `5000` by default. It waits for MongoDB before accepting requests.
+
+### 2. Configure and start the frontend
+
+In the second PowerShell window:
 
 ```powershell
 cd .\frontend
-npm install
-npm run dev
+npm.cmd install
+Copy-Item .env.example .env
+npm.cmd run dev
 ```
 
-Vite normally serves the app at `http://localhost:5173`.
+Open the URL printed by Vite, usually `http://localhost:5173`. The frontend API address defaults to `http://localhost:5000` and can be changed with `VITE_API_BASE_URL` in `frontend\.env`.
 
-### 3. Start the backend
+If using Atlas, allow your current public IP in Atlas Network Access. The MongoDB database user also needs permission to read and write the database named in `MONGO_URI`.
 
-In the first terminal, from `backend`, run:
-
-```powershell
-node .\server.js
-```
-
-The backend listens on port `5000` by default and starts only after it connects to MongoDB. The frontend's development origin is configured as `http://localhost:5173`.
-
-## API endpoints
+## API routes
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/` | Confirms the backend is responding |
-| `GET` | `/health` | Basic backend health response |
-| `GET` | `/api/auth/test` | Confirms authentication routes are responding |
-| `POST` | `/api/auth/register` | Validates and registers a user |
-| `POST` | `/api/auth/login` | Checks credentials and returns a JWT |
-| `GET` | `/api/auth/dashboard` | Returns the signed-in user's profile; requires a bearer token |
-| `GET` | `/test-email` | Optional development email test; enabled only when `NODE_ENV=development` and `ENABLE_TEST_EMAIL=true` |
+| `GET` | `/` | Backend status |
+| `GET` | `/health` | Basic health response |
+| `POST` | `/api/auth/register` | Register a user |
+| `POST` | `/api/auth/login` | Log in and receive a JWT |
+| `GET` | `/api/auth/dashboard` | Get the signed-in user profile |
+| `GET` | `/api/monitors` | List the signed-in user's APIs |
+| `GET` | `/api/monitors/summary` | Get status totals, 24-hour check-based uptime, and average response time |
+| `POST` | `/api/monitors` | Add and immediately check an API |
+| `PATCH` | `/api/monitors/:id` | Edit, pause, resume, or change alerts for an owned API |
+| `DELETE` | `/api/monitors/:id` | Delete an owned API and its history |
+| `GET` | `/api/monitors/history?period=24h` | Compare all owned APIs over `24h`, `7d`, or `30d` |
+| `GET` | `/api/monitors/:id/history?period=24h` | Get history for `24h`, `7d`, or `30d` |
+| `GET` | `/test-email` | Optional development email check |
 
-For the protected dashboard endpoint, send the login token in the request header:
+Protected requests use this header:
 
 ```text
 Authorization: Bearer <token>
 ```
 
-## Available scripts
+The backend enables `/test-email` only when `NODE_ENV=development` and `ENABLE_TEST_EMAIL=true`.
 
-In `frontend`:
+## Available commands
+
+From `backend`:
 
 ```powershell
-npm run dev
-npm run build
-npm run lint
-npm run preview
+npm.cmd run dev
+npm.cmd start
+npm.cmd test
 ```
 
-The backend does not currently define start, development, or test scripts in its `package.json`; start it with `node .\server.js`.
+From `frontend`:
 
-## Current scope
+```powershell
+npm.cmd run dev
+npm.cmd run build
+npm.cmd run lint
+npm.cmd run preview
+```
 
-Account registration, login, and the protected user dashboard flow are implemented. The API monitoring dashboard is a UI preview only: it does not yet check endpoints, save monitored APIs, or display live monitoring results.
+## Project structure
 
-## Planned development roadmap
+```text
+API_Health_Checker/
+  backend/
+    config/       MongoDB and email configuration
+    middleware/   JWT authentication
+    models/       User, monitored API, and check history schemas
+    routes/       Authentication and monitoring API routes
+    services/     Endpoint checks and scheduler
+    app.js        Express app, safe to load in tests
+    server.js     Configuration, database connection, and startup
+  frontend/
+    src/
+      components/ Shared interface components
+      lib/        Frontend API request helper
+      pages/      Login, registration, and dashboard screens
+```
 
-The following features are planned for future development. They are not implemented yet unless noted otherwise.
+## Next work
 
-1. **Real API monitoring:** Let signed-in users add an API by name, URL, and check interval. Check each endpoint and record its status, response time, and check time.
-2. **Persistent monitoring data:** Store monitored APIs and check results in MongoDB. Scope every API and result to its owner, and replace the dashboard's sample values with live data.
-3. **Dashboard history and controls:** Show current status, recent failures, uptime over a selected period, and response-time history. Support editing, pausing, and deleting monitored APIs, with clear loading, empty, and error states.
-4. **Failure and recovery alerts:** Use Nodemailer to notify API owners when an endpoint goes down or recovers. Avoid repeated alerts during one ongoing outage and allow users to choose notifications.
-5. **Reliability and security:** Validate API URLs and check intervals, protect every monitoring route with JWT authentication and owner checks, limit request rates and sizes, keep secrets in environment variables, and add useful logging.
-6. **Testing and deployment:** Add checks for registration, login, access control, monitoring, and alerts. Deploy the frontend, backend, and database with production configuration, then verify the full user flow.
-
-### Suggested implementation order
-
-First milestone: **add an API, check it on a schedule, save the result, and show its real status**. Then add uptime calculations and historical graphs, followed by failure and recovery alerts. Automatic monitoring every minute is a planned interval; scheduling should be designed so checks do not pile up as usage grows.
-
-### Current authentication status
-
-JWT login and protection for the existing dashboard endpoint are implemented. JWT protection and ownership checks must also cover all future API-management and monitoring endpoints. Token expiry and safer token storage should be reviewed before production deployment.
+Before a public production launch, move scheduling into a worker that coordinates across backend instances, improve token storage, configure production email delivery, add full database-backed integration tests, and deploy the frontend and backend with production environment variables. Then verify account creation, monitoring, alerts, and history in the deployed environment.

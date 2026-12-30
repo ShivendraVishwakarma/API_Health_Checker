@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import ThemeToggle from "./components/ThemeToggle";
 import Dashboard from "./pages/Dashboard";
 import Register from "./pages/Register";
+import { apiRequest } from "./lib/api";
 
 function App() {
   const [email, setEmail] = useState("");
@@ -21,23 +22,11 @@ function App() {
     setLoginError("");
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setLoginError(data.message || "Login failed");
-        return;
-      }
+      const data = await apiRequest("/api/auth/login", {
+        method: "POST",
+        body: { email, password },
+        authenticated: false
+      });
 
       sessionStorage.setItem("token", data.token);
       sessionStorage.setItem("user", JSON.stringify(data.user));
@@ -45,8 +34,7 @@ function App() {
       setIsLoggedIn(true);
 
     } catch (error) {
-      console.error("Login error:", error);
-      setLoginError("Unable to connect to the server.");
+      setLoginError(error.message || "Unable to connect to the server.");
     }
   };
 
