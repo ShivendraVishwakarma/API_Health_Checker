@@ -8,6 +8,8 @@ const monitorRoutes = require("./routes/monitorRoutes");
 const app = express();
 
 app.disable("x-powered-by");
+// Render sits behind a single trusted proxy; use its forwarded client IP for rate limits.
+app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
 app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
