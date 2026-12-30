@@ -116,6 +116,48 @@ npm.cmd run lint
 npm.cmd run preview
 ```
 
+## Deploy to Render and Vercel
+
+The backend runs on Render and the frontend is built on Vercel. Deploy the backend first, then use its public URL in the frontend setting.
+
+### 1. Deploy the backend on Render
+
+1. Push the project to GitHub. In Render, choose **New → Web Service** and connect this repository.
+2. Set **Root Directory** to `backend`, **Build Command** to `npm install`, and **Start Command** to `npm start`.
+3. Add these environment variables in Render. Keep secret values in Render, not in Git:
+
+   | Variable | Value |
+   | --- | --- |
+   | `NODE_ENV` | `production` |
+   | `MONGO_URI` | Your MongoDB Atlas connection string |
+   | `JWT_SECRET` | A new random secret of at least 32 characters |
+   | `FRONTEND_ORIGIN` | Your Vercel site URL; add this after creating the Vercel project |
+   | `EMAIL_USER` | Gmail address used to send notifications (optional) |
+   | `EMAIL_PASS` | Gmail App Password (optional) |
+   | `ADMIN_EMAIL` | Address for admin notifications (optional) |
+   | `ENABLE_TEST_EMAIL` | `false` |
+
+4. Set the Render health check path to `/health` and deploy. Copy the service URL, such as `https://your-service.onrender.com`.
+5. In MongoDB Atlas Network Access, allow the outbound IP addresses listed for your Render service. Do not use `0.0.0.0/0` as a permanent production rule.
+
+This app runs scheduled checks inside the backend process. Use one always-on Render instance so it does not sleep and scheduled checks continue to run. Multiple backend instances can create duplicate checks. Render's free web services sleep when idle, and free services cannot send SMTP through Gmail's standard ports; use an appropriate paid service if you need continuous monitoring or Gmail alerts.
+
+### 2. Deploy the frontend on Vercel
+
+1. In Vercel, import the same GitHub repository.
+2. Set **Root Directory** to `frontend`. Vercel should detect Vite; the build command is `npm run build` and the output directory is `dist`.
+3. Add the environment variable `VITE_API_BASE_URL` with the Render service URL from step 1, without a trailing slash. Example: `https://your-service.onrender.com`.
+4. Deploy and copy the Vercel site URL, such as `https://your-project.vercel.app`.
+
+### 3. Connect and verify both services
+
+1. In Render, set `FRONTEND_ORIGIN` to the exact Vercel site URL (including `https://`, with no trailing slash), then redeploy or restart the service.
+2. Open the Render URL plus `/health`. It should return a healthy response.
+3. Open the Vercel site, register a test account, add a public API endpoint, and confirm its status and history update.
+4. If email alerts are needed, add a Gmail App Password in Render and verify registration and alert emails. Never use your normal Gmail password.
+
+If you change `VITE_API_BASE_URL` in Vercel, redeploy the frontend because Vite embeds that value during the build.
+
 ## Project structure
 
 ```text
